@@ -1,0 +1,30 @@
+#!/bin/bash
+# padbookctl — ask the padbook background service to do something.
+# Usage: padbookctl connect|wireless|kvm|disconnect|status
+# Used by the menu bar app buttons and by the keyboard shortcuts (padkeys).
+D="$HOME/.padbook"; LABEL=com.padbook.connect; U=$(id -u); ACT=${1:-connect}
+case "$ACT" in connect|wireless|kvm|disconnect|status) ;; *) echo "usage: padbookctl connect|wireless|kvm|disconnect|status"; exit 1;; esac
+[ -f "$D/sidecar-run.sh" ] || { echo "❌ padbook is not installed. Open padbook.app to install."; exit 3; }
+ID="$(date +%s)-$$"
+printf '%s\n%s\n' "$ID" "$ACT" > "$D/action"
+launchctl kickstart gui/$U/$LABEL >/dev/null 2>&1; KS=$?
+T=75; [ "$ACT" = status ] && T=20; [ $KS -ne 0 ] && T=20
+i=0; got=0
+while [ $i -lt $((T*2)) ]; do
+  [ "$(sed -n 1p "$D/result" 2>/dev/null)" = "$ID" ] && { got=1; break; }
+  sleep 0.5; i=$((i+1)); done
+[ $got = 0 ] && { echo "❌ Timed out after ${T}s (see ~/Library/Logs/padbook/padbook.log)"; exit 4; }
+rc=$(sed -n 2p "$D/result"); msg=$(tail -n +3 "$D/result")
+case "$rc" in
+  0) case "$ACT" in
+       connect|wireless) echo "✅ Sidecar: $msg";;
+       kvm) echo "✅ Keyboard & mouse mode: Sidecar disconnected. Push the pointer past the screen edge to reach the iPad.";;
+       disconnect) echo "✅ Sidecar disconnected";;
+       status) echo "✅ $msg";;
+     esac;;
+  2) echo "❌ No iPad found. Unlock the iPad, same Apple ID, Bluetooth and Wi-Fi on.";;
+  6) echo "❌ The iPad is not plugged in (wired-only mode).";;
+  7) echo "⏳ The Mac is still starting up. It will connect by itself in a minute.";;
+  *) echo "❌ Failed (rc=$rc): $msg";;
+esac
+exit "$rc"
