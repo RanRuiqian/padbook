@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-DMG-66948A?style=for-the-badge" alt="下载"></a>
+  <a href="../../releases"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-DMG-66948A?style=for-the-badge" alt="下载"></a>
 </p>
 <p align="center">
   <a href="../../releases"><img src="https://img.shields.io/github/v/release/RanRuiqian/padbook?include_prereleases&label=version&color=66948A" alt="version"></a>
