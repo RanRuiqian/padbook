@@ -24,3 +24,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: build/*.dmg
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          body: |
+            Download the DMG below, drag padbook into Applications, then follow "How to open" (first launch only).
+            下载下面的 DMG，把 padbook 拖进“应用程序”，第一次打开请按“如何打开”的图操作。
